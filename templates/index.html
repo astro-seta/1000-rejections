@@ -689,6 +689,11 @@
 .sp-links { margin-top:8px; display:flex; gap:14px; }
 .sp-links a { color:var(--text); }
 
+/* Cell numbers on the Coquette theme */
+:root[data-theme="coquette"] #grid td:not(.pending):not(.rejected):not(.success) .cell-num {
+  color: rgba(74, 42, 90, 0.4);
+}
+
 /* ===== MOBILE FIXES ===== */
 :root { --cell: 44px; }
 
