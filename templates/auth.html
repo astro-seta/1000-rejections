@@ -4,27 +4,94 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>{{ 'Sign up' if mode == 'signup' else 'Log in' }} · 1000 Rejections</title>
+<meta name="description" content="A free tracker for collecting 1000 rejections. Try more, fear less, and stumble into success."/>
+<meta property="og:title" content="1000 Rejections"/>
+<meta property="og:description" content="Fill a grid of 1000 squares by trying things that might get rejected. A no counts just as much as a yes."/>
+<meta property="og:type" content="website"/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
   :root {
     --bg:#f4f1ea; --surface:#fbf9f4; --surface2:#ece8de; --border:#d9d3c4;
     --text:#3b4136; --text-muted:#858a78;
-    --green:#7a9e7e; --red:#c46a5a;
+    --green:#7a9e7e; --red:#c46a5a; --yellow:#d9a441;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
     background:var(--bg); color:var(--text);
     font-family:'DM Sans',sans-serif; min-height:100vh;
-    display:flex; align-items:center; justify-content:center; padding:20px;
+    display:flex; align-items:center; justify-content:center; padding:28px 20px;
   }
+
+  /* Layout: one column on phones, two columns on desktop */
+  .page {
+    display:grid; gap:28px; width:100%; max-width:440px;
+    grid-template-areas: "hero" "card" "how";
+  }
+  @media (min-width:860px) {
+    .page {
+      max-width:900px; grid-template-columns:1fr 380px; column-gap:56px;
+      grid-template-areas: "hero card" "how card";
+    }
+  }
+
+  /* Intro */
+  .hero { grid-area:hero; display:flex; flex-direction:column; gap:14px; }
+  .eyebrow {
+    font-family:'DM Mono',monospace; font-size:11px; letter-spacing:2px;
+    text-transform:uppercase; color:var(--text-muted);
+  }
+  .hero h1 {
+    font-family:'Bebas Neue',sans-serif; font-weight:400;
+    font-size:44px; letter-spacing:2px; line-height:1.05;
+  }
+  .lead { font-size:15px; line-height:1.7; color:var(--text-muted); }
+
+  /* Mini grid preview */
+  .preview { display:grid; grid-template-columns:repeat(10,1fr); gap:3px; margin-top:4px; }
+  .pc { aspect-ratio:1/1; border-radius:3px; background:#e4dfd0; }
+  .pc.r { background:var(--red); }
+  .pc.s { background:var(--green); }
+  .pc.p { background:var(--yellow); }
+  .pc.n { box-shadow:inset 0 0 0 2px var(--text); animation:pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:0.4; } }
+
+  .key { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--text-muted); }
+  .key span::before {
+    content:''; display:inline-block; width:10px; height:10px;
+    border-radius:50%; margin-right:6px; background:var(--c);
+  }
+
+  @media (max-width:859px) {
+    .hero h1 { font-size:36px; }
+    .pc:nth-child(n+31) { display:none; } /* only 3 rows of preview on phones */
+  }
+
+  /* How it works */
+  .how { grid-area:how; display:flex; flex-direction:column; gap:14px; }
+  .how h2 {
+    font-family:'DM Mono',monospace; font-size:11px; font-weight:400;
+    letter-spacing:2px; text-transform:uppercase; color:var(--text-muted);
+  }
+  .steps { list-style:none; counter-reset:s; display:flex; flex-direction:column; gap:12px; }
+  .steps li { display:flex; gap:12px; font-size:14px; line-height:1.6; }
+  .steps li::before {
+    counter-increment:s; content:counter(s); flex:none;
+    width:24px; height:24px; border-radius:50%;
+    background:var(--green); color:#1f261c;
+    font-family:'DM Mono',monospace; font-size:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .privacy { font-size:12px; color:var(--text-muted); }
+
+  /* Form card */
   .card {
+    grid-area:card; align-self:center; width:100%;
     background:var(--surface); border:1px solid var(--border);
-    border-radius:16px; padding:36px 32px; width:380px; max-width:100%;
+    border-radius:16px; padding:32px 28px;
     display:flex; flex-direction:column; gap:18px;
     box-shadow:0 12px 32px rgba(59,65,54,0.08);
   }
-  .title { font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:3px; line-height:1; }
-  .sub { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:1px; color:var(--text-muted); }
+  .title { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:2px; line-height:1; }
   label {
     display:block; margin-bottom:6px; font-family:'DM Mono',monospace;
     font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted);
@@ -32,7 +99,7 @@
   input {
     width:100%; background:var(--surface2); border:1px solid var(--border);
     border-radius:8px; color:var(--text); font-family:'DM Sans',sans-serif;
-    font-size:14px; padding:12px 14px; outline:none;
+    font-size:16px; padding:12px 14px; outline:none;
   }
   input:focus { border-color:var(--green); }
   .field { margin-bottom:14px; }
@@ -49,32 +116,59 @@
   }
   .switch { font-size:13px; color:var(--text-muted); text-align:center; }
   .switch a { color:var(--text); }
-
   .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+  .about {
+    border-top:1px solid var(--border); padding-top:16px;
+    font-size:12px; line-height:1.6; color:var(--text-muted); text-align:center;
+  }
+  .about-title {
+    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px;
+    text-transform:uppercase; margin-bottom:6px; color:var(--text);
+  }
+  .about-links { margin-top:8px; display:flex; gap:16px; justify-content:center; }
+  .about-links a { color:var(--text); }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div>
-      <div class="title">1000 Rejections</div>
-      <div class="sub">{{ 'create your account' if mode == 'signup' else 'welcome back' }}</div>
+<div class="page">
+
+  <section class="hero">
+    <div class="eyebrow">a tiny game about trying</div>
+    <h1>Collect 1000 rejections.<br>Stumble into success.</h1>
+    <p class="lead">Fear of hearing “no” holds a lot of us back. Here is a grid of 1000
+      empty squares. Try something that might get rejected, log it, and fill a square.
+      A “no” counts just as much as a “yes”.</p>
+
+    {% set pattern = 'rrrrprrrsrrprrrrrrrprrsr' %}
+    <div class="preview" aria-hidden="true">
+      {% for i in range(50) %}<span class="pc {{ pattern[i] if i < pattern|length else ('n' if i == pattern|length else '') }}"></span>{% endfor %}
     </div>
+    <div class="key">
+      <span style="--c:var(--red)">Rejected</span>
+      <span style="--c:var(--green)">Accidental success</span>
+      <span style="--c:var(--yellow)">In progress</span>
+    </div>
+  </section>
+
+  <div class="card">
+    <div class="title">{{ 'Create your account' if mode == 'signup' else 'Welcome back' }}</div>
 
     {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
     <form method="post">
-            {% if mode == 'signup' %}
+      {% if mode == 'signup' %}
       <div class="hp" aria-hidden="true">
         <label for="alt_contact">Leave this field empty</label>
         <input id="alt_contact" name="alt_contact" type="text"
                tabindex="-1" autocomplete="off"/>
       </div>
       {% endif %}
-      <!-- TURNSTILE: the Cloudflare widget will go here later -->
+      {# TURNSTILE: the Cloudflare widget will go here later #}
       <div class="field">
         <label for="username">Username</label>
         <input id="username" name="username" type="text" value="{{ username }}"
-               maxlength="30" autocomplete="username" required autofocus/>
+               maxlength="30" autocomplete="username" required/>
       </div>
       <div class="field">
         <label for="password">Password</label>
@@ -91,6 +185,20 @@
         New here? <a href="{{ url_for('signup') }}">Sign up</a>
       {% endif %}
     </div>
+
+    
   </div>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>Try something that scares you a little: apply, ask, audition, send the message.</li>
+      <li>Log it. It fills the next square as “in progress”.</li>
+      <li>Mark what happened: rejected or accidental success. Both count.</li>
+    </ol>
+    <p class="privacy">Free to use. Other users can’t see your entries.</p>
+  </section>
+
+</div>
 </body>
 </html>
