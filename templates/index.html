@@ -724,6 +724,10 @@
   #sidebar { width: 100%; right: -100%; padding: 28px 20px; }
 }
 
+#modal { max-height: 90vh; overflow-y: auto; }
+.info-desc { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pending-summary { display: flex; flex-direction: column; gap: 12px; }
+
 </style>
 </head>
 <body>
@@ -811,7 +815,7 @@
       </div>
       <div class="legend-item">
         <div class="legend-dot" style="background:var(--green)"></div>
-        <span>Accidental Success</span>
+        <span>Success</span>
         <span class="pct" id="leg-success">0%</span>
       </div>
       <div class="legend-item">
@@ -906,8 +910,13 @@
     </div>
 
     <!-- Phase 2: Outcome buttons -->
-    <div id="outcome-form" style="display:none">
-      <div class="outcome-msg">You already logged this attempt. What was the outcome?</div>
+        <div id="outcome-form" style="display:none">
+      <div class="pending-summary">
+        <div class="info-title" id="pending-title-el"></div>
+        <div class="info-desc" id="pending-desc-el"></div>
+        <div class="info-date" id="pending-date-el"></div>
+      </div>
+      <div class="outcome-msg">What was the outcome?</div>
       <div class="outcome-buttons">
         <button class="btn-outcome btn-reject" onclick="setOutcome('rejected')">
           <span class="icon">✗</span>
@@ -917,7 +926,7 @@
         <button class="btn-outcome btn-success" onclick="setOutcome('success')">
           <span class="icon">✦</span>
           Success
-          <span class="sublabel">accidental win</span>
+          <span class="sublabel">got a yes</span>
         </button>
       </div>
     </div>
@@ -1103,11 +1112,19 @@ function openModal(idx) {
     document.getElementById('input-title').value = '';
     document.getElementById('input-desc').value = '';
     document.getElementById('entry-form').style.display = 'flex';
-  } else if (d.status === 'pending') {
-    // Pending: show outcome buttons
+    } else if (d.status === 'pending') {
+    // Pending: show the try's details, then the outcome buttons
     document.getElementById('modal-title-text').textContent = 'WHAT HAPPENED?';
+    document.getElementById('pending-title-el').textContent = d.title || '—';
+    const descEl = document.getElementById('pending-desc-el');
+    descEl.textContent = d.desc || '';
+    descEl.style.display = d.desc ? '' : 'none';
+    const pd = d.date
+      ? new Date(d.date).toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'})
+      : '—';
+    document.getElementById('pending-date-el').textContent = 'Logged on ' + pd;
     document.getElementById('outcome-form').style.display = 'flex';
-  } else {
+    } else {
     // Has outcome: show info
     document.getElementById('modal-title-text').textContent = 'TRY DETAILS';
     showInfo(d);
@@ -1121,7 +1138,7 @@ function showInfo(d) {
   const badge = document.getElementById('info-badge-el');
   badge.className = 'info-badge ' + d.status;
   if (d.status === 'rejected') badge.innerHTML = '✗ Rejected';
-  else if (d.status === 'success') badge.innerHTML = '✦ Accidental Success';
+  else if (d.status === 'success') badge.innerHTML = '✦ Success';
   else badge.innerHTML = '⬤ In Progress';
 
   document.getElementById('info-title-el').textContent = d.title || '—';

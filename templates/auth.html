@@ -8,7 +8,7 @@
 <meta property="og:title" content="1000 Rejections"/>
 <meta property="og:description" content="Fill a grid of 1000 squares by trying things that might get rejected. A no counts just as much as a yes."/>
 <meta property="og:type" content="website"/>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&family=Lora	&display=swap" rel="stylesheet"/>
 <style>
   :root {
     --bg:#f4f1ea; --surface:#fbf9f4; --surface2:#ece8de; --border:#d9d3c4;
@@ -69,16 +69,22 @@
   /* How it works */
   .how { grid-area:how; display:flex; flex-direction:column; gap:14px; }
   .how h2 {
-    font-family:'DM Mono',monospace; font-size:11px; font-weight:400;
-    letter-spacing:2px; text-transform:uppercase; color:var(--text-muted);
-  }
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  font-size: 16px;
+  color: var(--text);
+}
   .steps { list-style:none; counter-reset:s; display:flex; flex-direction:column; gap:12px; }
   .steps li { display:flex; gap:12px; font-size:14px; line-height:1.6; }
   .steps li::before {
     counter-increment:s; content:counter(s); flex:none;
     width:24px; height:24px; border-radius:50%;
     background:var(--green); color:#1f261c;
-    font-family:'DM Mono',monospace; font-size:12px;
+    font-family:var(--font-display); 
+    font-size:12px;
     display:flex; align-items:center; justify-content:center;
   }
   .privacy { font-size:12px; color:var(--text-muted); }
@@ -128,6 +134,32 @@
   }
   .about-links { margin-top:8px; display:flex; gap:16px; justify-content:center; }
   .about-links a { color:var(--text); }
+
+  /* ===== FONT ROLES (three fonts, one job each) ===== */
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-label: 'DM Mono', ui-monospace, monospace;
+}
+
+body, input { font-family: var(--font-body); }
+
+/* Display: headings only. Fraunces is mixed-case, so no wide letter-spacing */
+.hero h1, .title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.hero h1 { font-size: 40px; }
+.title { font-size: 26px; }
+@media (max-width: 859px) { .hero h1 { font-size: 31px; } }
+
+/* Label: tiny uppercase tags and buttons */
+.eyebrow, label, button, .about-title { font-family: var(--font-label); }
+
+
+  --font-display: 'DM Serif Display', Georgia, serif;
 </style>
 </head>
 <body>
